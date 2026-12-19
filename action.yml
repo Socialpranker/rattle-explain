@@ -1,0 +1,122 @@
+name: rattle-explain
+description: Explains in plain words which promises of a Rattle crate a pull request weakens, and which wrong bodies its contracts still allow. Unofficial.
+inputs:
+  path:
+    description: The crate to check
+    default: .
+  against:
+    description: The commit to compare with. By default, the pull request's base, or else the commit before the push.
+    default: ${{ github.event.pull_request.base.sha || github.event.before }}
+  lang:
+    description: The language of the report, en or ru
+    default: en
+  mutate:
+    description: Whether to break the functions that the change touches and prove the result. It needs a Bazel module that uses Rattle.
+    default: "true"
+  target:
+    description: The crate's Bazel target for rattle-mutate, if it isn't the crate's one rule
+    default: ""
+  timeout:
+    description: Seconds for each mutant
+    default: "300"
+  strict:
+    description: Whether to fail when a promise changed in a way that a person should read
+    default: "true"
+outputs:
+  result:
+    description: "'passed', 'review' if strict is on and a promise needs a person, or 'error'"
+    value: ${{ steps.report.outputs.result }}
+runs:
+  using: composite
+  steps:
+    - name: Fetch rattle-audit
+      shell: bash
+      env:
+        # WHY: pinned to a full commit, since the action runs that code with the repository's checkout in reach.
+        AUDIT_COMMIT: 1ea67c1834baa6639c92830d75514056e64783e3
+        TOOLS: ${{ runner.temp }}/rattle-audit
+      run: |
+        git init -q "$TOOLS"
+        git -C "$TOOLS" fetch -q --depth 1 https://github.com/dhruvildarji/rattle-audit "$AUDIT_COMMIT"
+        git -C "$TOOLS" checkout -q FETCH_HEAD
+
+    - name: Compare the contracts
+      shell: bash
+      env:
+        TOOLS: ${{ runner.temp }}/rattle-audit
+        CRATE: ${{ inputs.path }}
+        AGAINST: ${{ inputs.against }}
+        OUT: ${{ runner.temp }}/rattle-explain
+      run: |
+        set +e -uo pipefail
+        mkdir -p "$OUT"
+        if ! git rev-parse --quiet --verify --end-of-options "$AGAINST^{commit}" > /dev/null; then
+          echo "::error::rattle-explain: the commit to compare with isn't here. Give actions/checkout 'fetch-depth: 0', or set 'against'."
+          exit 2
+        fi
+        sh "$TOOLS/rattle-audit" "$CRATE" "--against=$AGAINST" --json > "$OUT/audit.json"
+        status=$?
+        if [ "$status" -gt 1 ]; then
+          echo "::error::rattle-explain: rattle-audit failed with $status."
+          exit "$status"
+        fi
+
+    - name: Install Rattle
+      if: inputs.mutate == 'true'
+      # WHY: pinned to a full commit; the tag v1 can move. This is the commit of v1 on 2026-12-19.
+      uses: CS21B043/setup-rattle@12b6a8f410b6f1ac0ed2be0d442db5b492d58d8e
+
+    - name: Break the touched functions
+      if: inputs.mutate == 'true'
+      shell: bash
+      env:
+        TOOLS: ${{ runner.temp }}/rattle-audit
+        CRATE: ${{ inputs.path }}
+        AGAINST: ${{ inputs.against }}
+        TARGET: ${{ inputs.target }}
+        TIMEOUT: ${{ inputs.timeout }}
+        OUT: ${{ runner.temp }}/rattle-explain
+        HERE: ${{ github.action_path }}
+      run: |
+        set +e -uo pipefail
+        # WHY: rattle-mutate calls plain `bazel build`, and setup-rattle expects --override_module, which only a bazelrc can pass on.
+        echo "common --override_module=rattle=$RATTLE_WORKSPACE" >> "$HOME/.bazelrc"
+        sh "$TOOLS/rattle-mutate" "$CRATE" --list > "$OUT/list.txt" || { echo "::warning::rattle-explain: rattle-mutate found nothing to break."; exit 0; }
+        git diff -U0 "$AGAINST" -- "$CRATE" > "$OUT/diff.txt"
+        mapfile -t functions < <(python3 "$HERE/rattle_explain.py" touched --list "$OUT/list.txt" --diff "$OUT/diff.txt" --crate "$CRATE")
+        if [ "${#functions[@]}" -eq 0 ]; then
+          echo '{"mutants": [], "unproved": {}}' > "$OUT/mutate.json"
+          exit 0
+        fi
+        args=(--json --timeout "$TIMEOUT")
+        for f in "${functions[@]}"; do args+=(--function "$f"); done
+        [ -z "$TARGET" ] || args+=(--target "$TARGET")
+        sh "$TOOLS/rattle-mutate" "$CRATE" "${args[@]}" > "$OUT/mutate.json"
+        status=$?
+        if [ "$status" -gt 1 ]; then
+          echo "::warning::rattle-explain: rattle-mutate stopped with $status, so the report has no mutants."
+          rm -f "$OUT/mutate.json"
+        fi
+        exit 0
+
+    - name: Write the report
+      id: report
+      shell: bash
+      env:
+        CRATE: ${{ inputs.path }}
+        LANG_IN: ${{ inputs.lang }}
+        STRICT: ${{ inputs.strict }}
+        OUT: ${{ runner.temp }}/rattle-explain
+        HERE: ${{ github.action_path }}
+      run: |
+        set +e -uo pipefail
+        args=(report --audit "$OUT/audit.json" --crate "$CRATE" --lang "$LANG_IN" --out "$OUT/report.md")
+        [ ! -f "$OUT/mutate.json" ] || args+=(--mutate "$OUT/mutate.json")
+        [ "$STRICT" != true ] || args+=(--strict)
+        python3 "$HERE/rattle_explain.py" "${args[@]}"
+        status=$?
+        [ ! -f "$OUT/report.md" ] || head -c 900000 "$OUT/report.md" >> "$GITHUB_STEP_SUMMARY"
+        case $status in 0) result=passed ;; 1) result=review ;; *) result=error ;; esac
+        echo "result=$result" >> "$GITHUB_OUTPUT"
+        [ "$status" != 1 ] || echo "::error::rattle-explain: a promise got weaker or changed, so a person should read the report."
+        exit "$status"

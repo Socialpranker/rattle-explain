@@ -1,0 +1,7 @@
+[
+  {
+    "crate": "shop", "path": "tests/fixtures/shop", "status": "both", "needs_review": false,
+    "contracts": [], "meanings": [], "trust": [], "untrusted": [], "removed": [], "added": [], "cites": [],
+    "warnings": [], "unreadable": []
+  }
+]

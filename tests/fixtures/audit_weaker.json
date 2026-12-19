@@ -1,0 +1,11 @@
+[
+  {
+    "crate": "shop", "path": "tests/fixtures/shop", "status": "both", "needs_review": true,
+    "contracts": [
+      {"name": "push", "file": "src/lib.rt", "line": 31, "verdict": "weaker",
+       "reasons": [{"verdict": "weaker", "text": "no longer promises ensures { items.new ≡ items.old ++ [ n ] }"}]}
+    ],
+    "meanings": [], "trust": [], "untrusted": [], "removed": [], "added": [], "cites": [],
+    "warnings": [], "unreadable": []
+  }
+]

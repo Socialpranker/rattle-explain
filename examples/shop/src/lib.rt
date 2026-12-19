@@ -1,0 +1,15 @@
+//! A small crate for the checks of rattle-explain. Only rattle-audit reads it, so it has no proofs.
+
+#![total]
+
+pub fn contains(items: &[u32], key: u32) -> bool
+    ensures { result ≡ specs.Contains items.now key }
+{
+    items.contains(&key)
+}
+
+pub fn push(items: &mut Vec<u32>, n: u32)
+    ensures { items.new ≡ items.old ++ [ n ] }
+{
+    items.push(n);
+}

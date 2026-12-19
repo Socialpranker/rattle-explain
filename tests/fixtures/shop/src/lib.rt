@@ -1,0 +1,30 @@
+//! A small crate whose contracts say less than they seem to.
+
+#![total]
+
+const LIMIT: u32 = 100;
+
+pub fn sort(items: &mut [u32])
+    ensures { specs.Sorted items.new }
+{
+    items.sort();
+}
+
+pub fn cap(n: u32) -> Option<u32>
+    ensures { elim result [ Some LIMIT ↦ ⊤ | _ ↦ ⊥ ] }
+{
+    Some(if n < LIMIT { n } else { LIMIT })
+}
+
+pub fn contains(items: &[u32], key: u32) -> bool
+    ensures { items.now ≡ items.now }
+{
+    items.contains(&key)
+}
+
+fn twice(n: u32) -> u32
+    requires { n < 1000 }
+    ensures { result ≡ n + n }
+{
+    n + n
+}
