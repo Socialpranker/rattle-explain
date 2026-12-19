@@ -46,6 +46,13 @@ class Report(unittest.TestCase):
 
     def test_contract_text_cannot_break_the_table(self):
         self.assertEqual(rattle_explain.code("a | <b>"), "<code>a &#124; &lt;b&gt;</code>")
+        hostile = "<img src=x>|`"
+        audit = [dict(fixture("audit_weaker.json")[0], contracts=[], meanings=[{"kind": hostile, "name": hostile, "file": "a.rt", "line": 1, "affects": [hostile]}],
+                      warnings=[{"check": hostile, "severity": "warning", "name": hostile, "file": "a.rt", "line": 1, "detail": hostile}])]
+        mutate = {"mutants": [{"function": hostile, "file": "a.rt", "line": 1, "what": "the whole body is 0", "public": True, "status": "survived"}]}
+        out = rattle_explain.report(audit, mutate, CRATE, "en")
+        self.assertNotIn("<img", out)
+        self.assertNotIn("|`", out)
 
 
 class Touched(unittest.TestCase):

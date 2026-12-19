@@ -83,7 +83,9 @@ runs:
         echo "common --override_module=rattle=$RATTLE_WORKSPACE" >> "$HOME/.bazelrc"
         sh "$TOOLS/rattle-mutate" "$CRATE" --list > "$OUT/list.txt" || { echo "::warning::rattle-explain: rattle-mutate found nothing to break."; exit 0; }
         git diff -U0 "$AGAINST" -- "$CRATE" > "$OUT/diff.txt"
-        mapfile -t functions < <(python3 "$HERE/rattle_explain.py" touched --list "$OUT/list.txt" --diff "$OUT/diff.txt" --crate "$CRATE")
+        # WHY: a failure here must not read as "nothing touched", which would report no survivors; without mutate.json the report says mutation did not run.
+        python3 "$HERE/rattle_explain.py" touched --list "$OUT/list.txt" --diff "$OUT/diff.txt" --crate "$CRATE" > "$OUT/functions.txt" || { echo "::warning::rattle-explain: could not tell which functions the change touched."; exit 0; }
+        mapfile -t functions < "$OUT/functions.txt"
         if [ "${#functions[@]}" -eq 0 ]; then
           echo '{"mutants": [], "unproved": {}}' > "$OUT/mutate.json"
           exit 0
