@@ -1,0 +1,14 @@
+{
+  "target": "//tests/fixtures/shop:shop",
+  "mutants": [
+    {"function": "twice", "file": "src/lib.rt", "line": 29, "what": "`+` is `-`", "public": false, "status": "survived", "proof": ""},
+    {"function": "cap", "file": "src/lib.rt", "line": 16, "what": "`<` is `<=`", "public": true, "status": "survived", "proof": ""},
+    {"function": "contains", "file": "src/lib.rt", "line": 22, "what": "the whole body is false", "public": true, "status": "survived", "proof": ""},
+    {"function": "cap", "file": "src/lib.rt", "line": 16, "what": "`if n < LIMIT` is negated", "public": true, "status": "survived", "proof": ""},
+    {"function": "cap", "file": "src/lib.rt", "line": 15, "what": "the whole body is Some(n)", "public": true, "status": "survived", "proof": ""},
+    {"function": "sort", "file": "src/lib.rt", "line": 10, "what": "the whole body is items.fill(0);", "public": true, "status": "survived", "proof": "with a lemma by induction"},
+    {"function": "contains", "file": "src/lib.rt", "line": 22, "what": "the whole body is true", "public": true, "status": "survived", "proof": ""},
+    {"function": "sort", "file": "src/lib.rt", "line": 10, "what": "without `items.sort();`", "public": true, "status": "refused", "proof": ""}
+  ],
+  "unproved": {}
+}

@@ -1,0 +1,72 @@
+import json
+import sys
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE.parent))
+
+import rattle_explain  # noqa: E402
+
+FIXTURES = HERE / "fixtures"
+CRATE = FIXTURES / "shop"
+
+
+def fixture(name):
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+def section(text, title):
+    start = text.index(title)
+    end = text.find("\n#### ", start + 1)
+    return text[start:end if end != -1 else None]
+
+
+class Report(unittest.TestCase):
+    def test_zero_fill_leads_and_boundary_is_set_apart(self):
+        t = rattle_explain.TEXT["ru"]
+        text = rattle_explain.report(None, fixture("mutate.json"), CRATE, "ru")
+        check = section(text, t["check"])
+        rows = [line for line in check.splitlines() if line.startswith("| <code>")]
+        self.assertIn("нулями", rows[0])
+        self.assertIn("specs.Sorted items.new", rows[0])
+        self.assertIn("просто вернуть <code>Some(n)</code>", check)
+        self.assertNotIn("&lt;=", check)
+        self.assertIn("&lt;=", section(text, t["maybe_same"]))
+        self.assertIn("twice", section(text, t["internal"]))
+        self.assertNotIn("items.sort();", text, "a refused mutant is not a finding")
+        self.assertLess(text.index(t["maybe_same"]), text.index(t["internal"]))
+
+    def test_weaker_promise_fails_and_a_rename_passes(self):
+        weaker, rename = fixture("audit_weaker.json"), fixture("audit_rename.json")
+        self.assertIn("no longer promises", rattle_explain.report(weaker, None, CRATE, "en"))
+        self.assertTrue(rattle_explain.needs_review(weaker))
+        self.assertFalse(rattle_explain.needs_review(rename))
+        self.assertIn(rattle_explain.TEXT["en"]["nothing_audit"], rattle_explain.report(rename, None, CRATE, "en"))
+
+    def test_contract_text_cannot_break_the_table(self):
+        self.assertEqual(rattle_explain.code("a | <b>"), "<code>a &#124; &lt;b&gt;</code>")
+
+
+class Touched(unittest.TestCase):
+    def test_diff_picks_the_functions_it_touches(self):
+        listing = "\n".join([
+            "sort  src/lib.rt:10  the whole body is items.fill(0);",
+            "cap  src/lib.rt:15  the whole body is Some(n)",
+            "cap  src/lib.rt:16  `<` is `<=`",
+            "contains  src/lib.rt:22  the whole body is true",
+        ])
+        diff = "\n".join([
+            "diff --git a/crates/shop/src/lib.rt b/crates/shop/src/lib.rt",
+            "--- a/crates/shop/src/lib.rt",
+            "+++ b/crates/shop/src/lib.rt",
+            "@@ -16 +16 @@ pub fn cap(n: u32) -> Option<u32>",
+            "-    Some(if n <= LIMIT { n } else { LIMIT })",
+            "+    Some(if n < LIMIT { n } else { LIMIT })",
+        ])
+        self.assertEqual(rattle_explain.touched_functions(listing, diff, "crates/shop"), ["cap"])
+        self.assertEqual(rattle_explain.touched_functions(listing, diff, "other"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
