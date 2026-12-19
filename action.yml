@@ -61,6 +61,14 @@ runs:
           exit "$status"
         fi
 
+    - name: Free disk space
+      if: inputs.mutate == 'true' && runner.environment == 'github-hosted'
+      shell: bash
+      # WHY: on ubuntu-24.04 the free disk could not hold setup-rattle's 16 GB swap file and the Rattle sources (run 50496089176). Only GitHub's own runners are cleaned: on a self-hosted one these folders may be in use.
+      run: |
+        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+        df -h /
+
     - name: Install Rattle
       if: inputs.mutate == 'true'
       # WHY: pinned to a full commit; the tag v1 can move. This is the commit of v1 on 2026-12-19.
