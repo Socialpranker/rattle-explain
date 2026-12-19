@@ -29,20 +29,20 @@ TEXT = {
         "footer": "Every survivor above comes from a trial with the crate's own proofs. To be sure of one, build it with the same change.",
         "weaker": "Promises less than before.",
         "changed": "The contract's text changed, and text alone can't show whether it promises more or less.",
-        "meaning": "The {kind} `{name}` changed, and these contracts rest on it while their own text stayed the same: {affects}.",
+        "meaning": "The {kind} {name} changed, and these contracts rest on it while their own text stayed the same: {affects}.",
         "trust": "Newly trusted without proof: {what} {detail}",
         "removed": "No longer public: {what}",
-        "warning": "Warning `{check}`: {detail}",
-        "zeros": "`{f}` may fill the list with zeros, and the contract still holds.",
-        "constant": "`{f}` may ignore its input: the body {code} meets the contract too.",
-        "echo": "`{f}` may give back {code} without computing anything, and the contract still holds.",
-        "statement": "Removing {code} from `{f}` still meets the contract, so the contract doesn't ask for what that line does.",
-        "negated": "Flipping the test {code} in `{f}` still meets the contract, so the contract doesn't tell the two branches apart.",
-        "bool": "Swapping {a} for {b} in `{f}` still meets the contract.",
-        "operator": "Swapping {a} for {b} in `{f}` still meets the contract, so the contract doesn't pin down this calculation.",
-        "number": "Changing {a} to {b} in `{f}` still meets the contract.",
-        "boundary": "Changing {a} to {b} in `{f}` still meets the contract. That is often harmless, when both branches give the same answer at the boundary; check that they do.",
-        "other": "This change to `{f}` still meets the contract: {what}",
+        "warning": "Warning {check}: {detail}",
+        "zeros": "{f} may fill the list with zeros, and the contract still holds.",
+        "constant": "{f} may ignore its input: the body {code} meets the contract too.",
+        "echo": "{f} may give back {code} without computing anything, and the contract still holds.",
+        "statement": "Removing {code} from {f} still meets the contract, so the contract doesn't ask for what that line does.",
+        "negated": "Flipping the test {code} in {f} still meets the contract, so the contract doesn't tell the two branches apart.",
+        "bool": "Swapping {a} for {b} in {f} still meets the contract.",
+        "operator": "Swapping {a} for {b} in {f} still meets the contract, so the contract doesn't pin down this calculation.",
+        "number": "Changing {a} to {b} in {f} still meets the contract.",
+        "boundary": "Changing {a} to {b} in {f} still meets the contract. That is often harmless, when both branches give the same answer at the boundary; check that they do.",
+        "other": "This change to {f} still meets the contract: {what}",
     },
     "ru": {
         "title": "rattle-explain",
@@ -63,20 +63,20 @@ TEXT = {
         "footer": "Все найденное выше получено пробным прогоном с доказательствами самого крейта. Чтобы быть уверенным, собери крейт с тем же изменением.",
         "weaker": "Обещает меньше, чем раньше.",
         "changed": "Текст контракта изменился, и по тексту нельзя понять, обещает он больше или меньше.",
-        "meaning": "Изменилось {kind} `{name}`, и на нем стоят контракты, чей собственный текст остался прежним: {affects}.",
+        "meaning": "Изменилось {kind} {name}, и на нем стоят контракты, чей собственный текст остался прежним: {affects}.",
         "trust": "Теперь без доказательства, на доверии: {what} {detail}",
         "removed": "Больше не публичное: {what}",
-        "warning": "Предупреждение `{check}`: {detail}",
-        "zeros": "`{f}` может заполнить список нулями, и контракт это пропустит.",
-        "constant": "`{f}` может вообще не смотреть на входные данные: тело {code} тоже проходит контракт.",
-        "echo": "`{f}` может просто вернуть {code}, ничего не вычисляя, и контракт это пропустит.",
-        "statement": "Если убрать {code} из `{f}`, контракт все равно выполняется: он не требует того, что делает эта строка.",
-        "negated": "Если перевернуть условие {code} в `{f}`, контракт все равно выполняется: он не различает две ветки.",
-        "bool": "Если заменить {a} на {b} в `{f}`, контракт все равно выполняется.",
-        "operator": "Если заменить {a} на {b} в `{f}`, контракт все равно выполняется: он не закрепляет это вычисление.",
-        "number": "Если заменить {a} на {b} в `{f}`, контракт все равно выполняется.",
-        "boundary": "Если заменить {a} на {b} в `{f}`, контракт все равно выполняется. Обычно это безвредно, когда на самой границе обе ветки дают один ответ; проверь, что так и есть.",
-        "other": "Это изменение `{f}` все равно проходит контракт: {what}",
+        "warning": "Предупреждение {check}: {detail}",
+        "zeros": "{f} может заполнить список нулями, и контракт это пропустит.",
+        "constant": "{f} может вообще не смотреть на входные данные: тело {code} тоже проходит контракт.",
+        "echo": "{f} может просто вернуть {code}, ничего не вычисляя, и контракт это пропустит.",
+        "statement": "Если убрать {code} из {f}, контракт все равно выполняется: он не требует того, что делает эта строка.",
+        "negated": "Если перевернуть условие {code} в {f}, контракт все равно выполняется: он не различает две ветки.",
+        "bool": "Если заменить {a} на {b} в {f}, контракт все равно выполняется.",
+        "operator": "Если заменить {a} на {b} в {f}, контракт все равно выполняется: он не закрепляет это вычисление.",
+        "number": "Если заменить {a} на {b} в {f}, контракт все равно выполняется.",
+        "boundary": "Если заменить {a} на {b} в {f}, контракт все равно выполняется. Обычно это безвредно, когда на самой границе обе ветки дают один ответ; проверь, что так и есть.",
+        "other": "Это изменение {f} все равно проходит контракт: {what}",
     },
 }
 
@@ -138,15 +138,15 @@ def classify(what):
 def phrase(s, t):
     what = s.what
     if s.kind in ("zeros", "echo", "constant"):
-        return t[s.kind].format(f=s.function, code=code(what[len("the whole body is "):]))
+        return t[s.kind].format(f=code(s.function), code=code(what[len("the whole body is "):]))
     if s.kind == "statement":
-        return t["statement"].format(f=s.function, code=code(what[len("without `"):-1]))
+        return t["statement"].format(f=code(s.function), code=code(what[len("without `"):-1]))
     if s.kind == "negated":
-        return t["negated"].format(f=s.function, code=code(what[1:-len("` is negated")]))
+        return t["negated"].format(f=code(s.function), code=code(what[1:-len("` is negated")]))
     if s.kind in ("bool", "operator", "number", "boundary"):
         m = SWAP.fullmatch(what)
-        return t[s.kind].format(f=s.function, a=code(m[1]), b=code(m[2]))
-    return t["other"].format(f=s.function, what=code(what))
+        return t[s.kind].format(f=code(s.function), a=code(m[1]), b=code(m[2]))
+    return t["other"].format(f=code(s.function), what=code(what))
 
 
 def contract_of(crate, file, line, function):
@@ -185,15 +185,15 @@ def promise_rows(audit, t):
             reasons = "<br>".join(code(r["text"]) for r in x.get("reasons", []) if r["verdict"] != "stronger")
             rows.append((x["name"], f'{x["file"]}:{x["line"]}', t[x["verdict"]] + (f"<br>{reasons}" if reasons else "")))
         for m in c.get("meanings", []):
-            affects = ", ".join(f"`{a}`" for a in m.get("affects", []))
-            rows.append((m["name"], f'{m["file"]}:{m["line"]}', t["meaning"].format(kind=m["kind"], name=m["name"], affects=affects)))
+            affects = ", ".join(code(a) for a in m.get("affects", []))
+            rows.append((m["name"], f'{m["file"]}:{m["line"]}', t["meaning"].format(kind=plain(m["kind"]), name=code(m["name"]), affects=affects)))
         for x in c.get("trust", []):
             rows.append((x["what"], x["where"], t["trust"].format(what=code(x["what"]), detail=plain(x.get("detail") or ""))))
         for x in c.get("removed", []):
             rows.append((x["what"], x["where"], t["removed"].format(what=code(x["what"]))))
         for w in c.get("warnings", []):
             if w["severity"] == "warning":
-                rows.append((w["name"], f'{w["file"]}:{w["line"]}', t["warning"].format(check=w["check"], detail=plain(w["detail"]))))
+                rows.append((w["name"], f'{w["file"]}:{w["line"]}', t["warning"].format(check=code(w["check"]), detail=plain(w["detail"]))))
     return rows
 
 
@@ -230,7 +230,7 @@ def report(audit, mutate, crate, lang):
             out += [f"#### {title}", "", t["head_mutant"], "|---|---|---|---|---|"]
             for s in group:
                 status = t["trial"] + (f"; {t['needed'].format(proof=plain(s.proof))}" if s.proof else "")
-                out.append(f"| {code(s.function)} | {code(s.contract) if s.contract else ''} | {plain(s.file)}:{s.line} | {phrase(s, t)} | {status} |")
+                out.append(f"| {code(s.function)} | {code(s.contract) if s.contract else ''} | {plain(s.file)}:{plain(s.line)} | {phrase(s, t)} | {status} |")
             out.append("")
         if mutate.get("unproved"):
             out += [t["unproved"].format(names=", ".join(code(n) for n in mutate["unproved"])), ""]
@@ -295,7 +295,7 @@ def main(argv=None):
     args = p.parse_args(argv)
 
     if args.command == "touched":
-        found = touched_functions(Path(args.list).read_text(encoding="utf-8"), Path(args.diff).read_text(encoding="utf-8"), args.crate)
+        found = touched_functions(Path(args.list).read_text(encoding="utf-8"), Path(args.diff).read_text(encoding="utf-8", errors="replace"), args.crate)
         print("\n".join(found))
         return 0
     audit, mutate = load(args.audit), load(args.mutate)
