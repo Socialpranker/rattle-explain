@@ -5,6 +5,7 @@
 - The report now also goes to a comment on the pull request, and the action updates that comment on every push instead of adding a new one. It needs `pull-requests: write`; without it, or on a pull request from a fork, the action warns and the report stays in the job summary. Turn it off with `comment: "false"`.
 - Names in the comment cannot notify people: every `@` from the crate is written so that GitHub does not treat it as a mention.
 - The skill installs as a Claude Code plugin with `/plugin install rattle-explain --marketplace Socialpranker/rattle-explain`.
+- A [demo repository](https://github.com/Socialpranker/rattle-explain-demo) with an open pull request that shows the comment, usable as a template.
 - A badge for repositories that run the check, and branding for the GitHub Marketplace.
 
 ## v1.0.0 (2026-12-20)
