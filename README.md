@@ -1,17 +1,18 @@
 # rattle-explain
 
-rattle-explain posts a short table on a pull request to a Rattle crate. The table says which contracts the change weakened and which mistakes the proofs would still let through. Rattle is the dependently typed language Anthropic released on 17 December 2026; its `requires` and `ensures` clauses are proved at build time.
+[![check](https://github.com/Socialpranker/rattle-explain/actions/workflows/check.yml/badge.svg)](https://github.com/Socialpranker/rattle-explain/actions/workflows/check.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+![Unofficial](https://img.shields.io/badge/status-unofficial-lightgrey.svg)
+
+A Rattle proof checks that the code does what its contract says. rattle-explain checks the contract: on every pull request it posts a table of the wrong code your contracts would still accept, in words a reviewer can read without knowing AnTT.
+
+Rattle is the dependently typed language Anthropic released on 17 December 2026. Its `requires` and `ensures` clauses are proved at build time, so a function whose contract asks for too little passes the build with a wrong body. rattle-explain finds those functions.
 
 Unofficial. Not affiliated with Anthropic.
 
-The tool reads the JSON of two programs from [rattle-audit](https://github.com/dhruvildarji/rattle-audit) by dhruvildarji, and turns it into a table a reviewer can read without knowing AnTT:
+## What a reviewer sees
 
-- `rattle-audit --against BASE` compares the contracts of the base commit and the pull request. Moving code, renaming a clause, reordering and editing comments count as no change.
-- `rattle-mutate` breaks each function the pull request touched in small ways (the body returns zeros, `<` becomes `<=`, a statement is dropped) and rebuilds. A broken version that still proves means the contract does not forbid that mistake.
-
-## What the table looks like
-
-Part of the report for the fixture crate in `tests/fixtures/shop`:
+The demo crate from rattle-audit has a `sort` whose contract only says the result is sorted. On GitHub's runner, rattle-explain replaced the body with code that fills the list with zeros, rebuilt the crate, and the proof still went through:
 
 | Function | Contract | What it means |
 |---|---|---|
@@ -19,12 +20,26 @@ Part of the report for the fixture crate in `tests/fixtures/shop`:
 | `cap` | `ensures { elim result [ Some LIMIT ↦ ⊤ \| _ ↦ ⊥ ] }` | `cap` may give back `Some(n)` without computing anything, and the contract still holds. |
 | `contains` | `ensures { items.now ≡ items.now }` | `contains` may ignore its input: the body `false` meets the contract too. |
 
+The first row is from that run; the other two come from the test crate in `tests/fixtures/shop`. A list of zeros is sorted, so the fix is in the contract: it also has to say that the result is a permutation of the input.
 
-Rows go from the mistakes a reviewer would care about most (the body returns zeros or echoes its input) to the least (an operator or a number off by one). Swaps of `<` and `<=` sit in their own section, because they often change nothing. Mutation results are labelled as a trial run, since the build is plain `bazel build` and the verdict belongs to Rattle's own CI.
+Rows go from the mistakes that matter most (a body that does no work) to the least (an operator or a number off by one). Swaps of `<` and `<=` get their own section, "probably no difference", because they often change nothing. When a pull request weakens a contract, for example drops an `ensures` clause, the table starts with that and the check fails.
+
+## How it works
+
+```mermaid
+flowchart LR
+  PR[pull request] --> A[rattle-audit --against base]
+  PR --> M[rattle-mutate on the touched functions]
+  A --> E[rattle_explain.py]
+  M --> E
+  E --> S[table in the job summary]
+```
+
+Both tools on the left come from [rattle-audit](https://github.com/dhruvildarji/rattle-audit) by dhruvildarji. `rattle-audit` compares the contracts of the base commit and the pull request, and counts moving code, renaming a clause, reordering and editing comments as no change. `rattle-mutate` breaks each touched function in small ways (the body returns zeros, `<` becomes `<=`, a statement is dropped) and rebuilds; a broken version that still proves is a gap in the contract. rattle-explain sorts what they find and explains each finding with a fixed sentence in English or Russian. No language model runs in CI, so the same input always gives the same table.
 
 ## Use it in a workflow
 
-The runner must be x86-64 Linux: Rattle builds nowhere else. Pin every action by its full commit.
+Rattle builds only on x86-64 Linux, so use an `ubuntu` runner.
 
 ```yaml
 on: pull_request
@@ -38,20 +53,22 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: <owner>/rattle-explain@<full commit>
+      - uses: Socialpranker/rattle-explain@v1.0.0
         with:
           path: crates/shop
           lang: en
 ```
 
-The crate needs `MODULE.bazel` with `bazel_dep(name = "rattle")`, a `.bazelversion` of 9.3.1 and BUILD rules from `@rattle//bazel:rules.bzl`. Rattle itself is installed by [setup-rattle](https://github.com/CS21B043/setup-rattle), pinned in `action.yml`.
+For a supply chain you control, replace `v1.0.0` with the full commit hash shown on the release page: a tag can be moved, a hash cannot.
+
+The crate needs `MODULE.bazel` with `bazel_dep(name = "rattle")`, a `.bazelversion` of 9.3.1 and BUILD rules from `@rattle//bazel:rules.bzl`. Rattle itself is installed by [setup-rattle](https://github.com/CS21B043/setup-rattle). On GitHub's own runners the action first deletes preinstalled toolchains (.NET, Android, Haskell, CodeQL) to make room for Rattle; on a self-hosted runner it leaves the disk alone. The reference run took 6 minutes, 4.5 of them for mutants.
 
 | Input | Default | Meaning |
 |---|---|---|
 | `path` | `.` | Crate folder |
 | `against` | base of the pull request | Commit to compare with |
 | `lang` | `en` | `en` or `ru` |
-| `mutate` | `true` | `false` skips the Rattle install and the mutation run, so only the contract comparison runs |
+| `mutate` | `true` | `false` skips the Rattle install and the mutants, so only the contract comparison runs, in seconds |
 | `target` | empty | Bazel target for `rattle-mutate`, when the crate has more than one |
 | `timeout` | `300` | Seconds per mutant |
 | `strict` | `true` | Fail the job when rattle-audit marks a contract as weaker or changed |
@@ -61,10 +78,11 @@ The output `result` is `passed`, `review` or `error`. The table goes to the job 
 ## Use it from Claude Code
 
 ```bash
-cp -rL skills/rattle-explain ~/.claude/skills/
+git clone https://github.com/Socialpranker/rattle-explain
+cp -rL rattle-explain/skills/rattle-explain ~/.claude/skills/
 ```
 
-The skill runs the same script on your machine and can retell the table in plain words. That retelling comes from the model, so the skill marks it as unchecked. On an arm64 Mac Rattle skips proofs, and the skill refuses to report mutation results there.
+Then ask Claude whether a Rattle contract says what it should. The skill runs the same script on your machine and can retell the table in plain words; that retelling comes from the model, so the skill marks it as unchecked. On an arm64 Mac Rattle skips proofs, and the skill does not report mutants there.
 
 ## Verify
 
@@ -72,12 +90,12 @@ The skill runs the same script on your machine and can retell the table in plain
 python3 -m unittest discover tests
 ```
 
-The tests run the script on fixed JSON in `tests/fixtures`. The workflow in `.github/workflows/check.yml` runs three reference pull requests against `examples/`: a weakened contract, a reorder that must pass, and a crate whose sort proves with a body of zeros.
+The tests run the script on fixed JSON in `tests/fixtures`. The workflow in `.github/workflows/check.yml` runs three reference pull requests on a real Rattle: a dropped `ensures` clause that must fail, a reorder that must pass, and the demo `sort` that proves with a body of zeros.
 
 ## Limits
 
-rattle-audit and rattle-mutate are pinned at commit `1ea67c1` and were written against Rattle commit `3237c1496`; a newer Rattle may change their output. Renaming a function shows up as one function removed and one added. A surviving mutant points at a gap in the contract, and it does not prove the code is wrong. Rattle is a research release that Anthropic does not maintain.
+rattle-audit and rattle-mutate are pinned at commit `1ea67c1` and were written against Rattle commit `3237c1496`; a newer Rattle may change their output. Renaming a function shows up as one function removed and one added. A surviving mutant points at a gap in the contract and does not prove the code is wrong. An empty table does not prove the contract is right either. Rattle is a research release that Anthropic does not maintain.
 
 ## License
 
-Apache 2.0.
+Apache 2.0. The design decision behind this repository is in [docs/adr/0001-explainer-over-rattle-audit.md](docs/adr/0001-explainer-over-rattle-audit.md).

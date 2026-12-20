@@ -29,7 +29,7 @@ A Rattle proof shows that code meets its contract. It cannot show that the contr
 
 ## Setting up the pull-request check
 
-Give the user this workflow and point out that the action fails the check only when a promise got weaker or changed (with `strict: "true"`):
+Give the user this workflow and point out that the action fails the check only when a promise got weaker or changed (with `strict: "true"`). For a repository other people depend on, tell them to replace `v1.0.0` with the full commit hash of that tag, because a tag can be moved and a hash cannot.
 
 ```yaml
 on: pull_request
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: <owner>/rattle-explain@<full commit>
+      - uses: Socialpranker/rattle-explain@v1.0.0
         with:
           path: path/to/crate
           lang: en
