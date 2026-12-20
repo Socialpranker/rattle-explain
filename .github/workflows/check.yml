@@ -38,6 +38,7 @@ jobs:
           path: examples/shop
           against: HEAD
           mutate: "false"
+          comment: "false"
       - run: test "${{ steps.e3.outputs.result }}" = passed
       - run: git checkout -- examples
       - name: "E2: delete one ensures"
@@ -52,6 +53,7 @@ jobs:
           path: examples/shop
           against: HEAD
           mutate: "false"
+          comment: "false"
           lang: ru
       - run: test "${{ steps.e2.outcome }} ${{ steps.e2.outputs.result }}" = "failure review"
 
@@ -79,6 +81,7 @@ jobs:
           path: examples/zeros
           against: HEAD
           lang: ru
+          comment: "false"
       - name: E1 sorts zeros first and sets the boundary apart
         run: |
           python3 - "$RUNNER_TEMP/rattle-explain/report.md" <<'EOF'

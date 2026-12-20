@@ -75,5 +75,16 @@ class Touched(unittest.TestCase):
         self.assertEqual(rattle_explain.touched_functions(listing, diff, "other"), [])
 
 
+class Comment(unittest.TestCase):
+    def test_comment_pings_nobody_and_fits_the_limit(self):
+        row = "| <code>f</code> | cc @octocat |\n"
+        body = rattle_explain.comment_body(row * 3000, "crates/shop", "en", "https://example.invalid/run")
+        self.assertTrue(body.startswith(rattle_explain.comment_marker("crates/shop") + "\n"))
+        self.assertNotIn("@", body)
+        self.assertLess(len(body), 65536)
+        self.assertIn("https://example.invalid/run", body)
+        self.assertNotEqual(rattle_explain.comment_marker("crates/shop"), rattle_explain.comment_marker("crates/other"))
+
+
 if __name__ == "__main__":
     unittest.main()
