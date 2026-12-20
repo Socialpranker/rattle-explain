@@ -1,31 +1,31 @@
-# 0001. Свой репозиторий-объяснитель поверх rattle-audit
+# 0001. Our own explainer repository on top of rattle-audit
 
-Решено 19.12.2026, Иван выбрал этот вариант после исследования потребностей вокруг Rattle (run `rattle-oss-needs`).
+Decided on 19 December 2026, after research into what people need around Rattle (run `rattle-oss-needs`).
 
-rattle-explain читает JSON двух готовых программ из rattle-audit и пишет к пулл-реквесту таблицу на английском или русском: какие обещания функций ослабли и какие неверные тела функций доказательства все еще пропускают. Сравнение контрактов и мутации делает rattle-audit, а наш код только сортирует находки, объясняет их по шаблону и встраивает все в GitHub Action. Модель в CI не участвует, поэтому один и тот же вход всегда дает одну и ту же таблицу. Пересказ таблицы простыми словами есть только в скилле для Claude Code, и скилл помечает его как непроверенный.
+rattle-explain reads the JSON of two existing programs from rattle-audit and writes a table for the pull request, in English or Russian: which function promises got weaker, and which wrong function bodies the proofs still accept. rattle-audit compares the contracts and runs the mutations; our code only sorts the findings, explains them from a fixed template and wraps everything in a GitHub Action. No language model runs in CI, so the same input always gives the same table. A plain-language retelling of the table exists only in the Claude Code skill, and the skill marks it as unchecked.
 
-## Почему так
+## Why
 
-Готовые инструменты уже умеют найти ослабленный контракт и выживший мутант, но их вывод рассчитан на автора Rattle-кода. Ревьюер, который не читает AnTT, из него не поймет, что проверять первым. Поэтому мы делаем слой, который ставит самое опасное наверх (тело из нулей, тело, которое возвращает вход) и уносит перестановку `<` и `<=` в отдельный раздел «скорее всего без разницы».
+The existing tools can already find a weakened contract and a surviving mutant, but their output is written for the author of the Rattle code. A reviewer who does not read AnTT cannot tell from it what to check first. So we build a layer that puts the most dangerous findings on top (a body of zeros, a body that returns its input) and moves swaps of `<` and `<=` into a separate "probably no difference" section.
 
-Свой репозиторий дает нам собственный релиз, README и счетчик пользователей, по которому мы проверим, нужна ли вещь. Если бы мы прислали тот же код пулл-реквестом в rattle-audit, решение о слиянии и о сроках было бы у чужого автора.
+A repository of our own gives us our own releases, README and a count of users, which tells us whether the tool is needed. If we sent the same code to rattle-audit as a pull request, the decision to merge it and the timing would belong to another author.
 
-## Что отвергли
+## What we rejected
 
-Вклад в rattle-audit пулл-реквестом отвергли, потому что выход и сроки зависят от одного стороннего человека, а проверить спрос на отдельном продукте нельзя. Вернемся к этому, если автор rattle-audit сам предложит перенести код.
+A pull request to rattle-audit, because the release and the timing would depend on one outside person, and we could not measure demand for a separate product.
 
-Свой анализатор контрактов с нуля отвергли, потому что rattle-audit уже это делает, и повтор не дал бы ревьюеру ничего нового.
+Our own contract analyzer from scratch, because rattle-audit already does this, and a copy would give the reviewer nothing new.
 
-Объяснение моделью прямо в CI отвергли, потому что ответ модели нельзя повторить и проверить, а таблица в пулл-реквесте должна быть одинаковой при одинаковом входе.
+An explanation written by a model inside CI, because a model's answer cannot be repeated and checked, and the table in a pull request must be the same for the same input.
 
-Сразу поддержать Verus вместе с Rattle отвергли, потому что это удваивает работу до того, как хоть один человек воспользовался первой версией.
+Supporting Verus together with Rattle from the start, because it doubles the work before a single person has used the first version.
 
-## Чем платим
+## What it costs
 
-Мы зависим от формата JSON rattle-audit на коммите `1ea67c1` и от setup-rattle на коммите `12b6a8f`. Новая версия любого из них может сломать разбор, поэтому оба закреплены полным хешем, и обновлять их мы будем вручную, после прогона трех эталонных пулл-реквестов.
+We depend on the JSON format of rattle-audit at commit `1ea67c1` and on setup-rattle at commit `12b6a8f`. A new version of either can break parsing, so both are pinned by full hash, and we update them by hand after running the three reference pull requests.
 
-Мутации работают только на x86-64 Linux и требуют установки Rattle, поэтому в нашем check.yml на эту задачу отведено 90 минут; сколько она займет на деле, покажет первый прогон. На Mac с arm64 Rattle пропускает доказательства, поэтому скилл там мутации не показывает.
+Mutations run only on x86-64 Linux and need Rattle installed, so our check.yml gives this job 90 minutes. The reference run on GitHub's runner took 6 minutes, 4.5 of them for mutants. On an arm64 Mac Rattle skips proofs, so the skill does not show mutations there.
 
-## Когда пересмотреть
+## When to revisit
 
-Если к 26.01.2027 ни один человек вне проекта не поставил Action или скилл (issue, звезда с вопросом, упоминание, форк с использованием), мы останавливаем rattle-explain и возвращаемся к идее такого же объяснителя для Verus.
+If by 26 January 2027 nobody outside the project has used the Action or the skill (an issue, a star with a question, a mention, a fork that uses it), we stop rattle-explain and go back to the idea of the same explainer for Verus.
