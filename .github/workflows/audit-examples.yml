@@ -1,0 +1,70 @@
+name: Mutate Rattle's own examples
+
+on:
+  push:
+    branches: [audit/rattle-examples]
+
+permissions:
+  contents: read
+
+jobs:
+  mutate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        crate:
+          - examples/chunks
+          - examples/rounding
+          - examples/exprc
+          - examples/ray_tracer/claim
+          - examples/ray_tracer/lanes
+          - examples/ray_tracer/ordinary
+          - examples/zlib/bytes
+          - examples/zlib/cli
+          - examples/zlib/compress
+          - examples/zlib/decompress
+          - examples/zlib/format
+          - examples/zlib/round_trip
+          - examples/zlib/zip
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Install Rattle
+        # WHY: the same pinned commit as action.yml; its sources are anthropics/rattle 3237c1496, whose examples this job breaks.
+        uses: CS21B043/setup-rattle@12b6a8f410b6f1ac0ed2be0d442db5b492d58d8e
+
+      - name: Fetch rattle-audit
+        env:
+          AUDIT_COMMIT: 1ea67c1834baa6639c92830d75514056e64783e3
+          TOOLS: ${{ runner.temp }}/rattle-audit
+        run: |
+          git init -q "$TOOLS"
+          git -C "$TOOLS" fetch -q --depth 1 https://github.com/dhruvildarji/rattle-audit "$AUDIT_COMMIT"
+          git -C "$TOOLS" checkout -q FETCH_HEAD
+
+      - name: Break every function with an ensures
+        env:
+          TOOLS: ${{ runner.temp }}/rattle-audit
+          CRATE: ${{ matrix.crate }}
+        run: |
+          set +e -uo pipefail
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out"
+          cd "$RATTLE_WORKSPACE"
+          echo "common --override_module=rattle=$RATTLE_WORKSPACE" >> "$HOME/.bazelrc"
+          sh "$TOOLS/rattle-mutate" "$CRATE" --json --jobs 4 --timeout 180 > "$out/mutate.json" 2> "$out/stderr.txt"
+          echo "exit $?" | tee "$out/status.txt"
+          tail -20 "$out/stderr.txt"
+
+      - name: Keep the result
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: mutate-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/out
