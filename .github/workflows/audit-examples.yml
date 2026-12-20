@@ -57,7 +57,7 @@ jobs:
           out="$RUNNER_TEMP/out"
           mkdir -p "$out"
           cd "$RATTLE_WORKSPACE"
-          echo "common --override_module=rattle=$RATTLE_WORKSPACE" >> "$HOME/.bazelrc"
+          # WHY: no --override_module here; the job runs inside Rattle's own module, and Bazel refuses to override the root module (run 50619076830).
           sh "$TOOLS/rattle-mutate" "$CRATE" --json --jobs 4 --timeout 180 > "$out/mutate.json" 2> "$out/stderr.txt"
           echo "exit $?" | tee "$out/status.txt"
           tail -20 "$out/stderr.txt"
