@@ -58,13 +58,13 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: Socialpranker/rattle-explain@v1.1.0
+      - uses: Socialpranker/rattle-explain@v1.1.1
         with:
           path: crates/shop
           lang: en
 ```
 
-For a supply chain you control, replace `v1.1.0` with the full commit hash shown on the release page: a tag can be moved, a hash cannot.
+For a supply chain you control, replace `v1.1.1` with the full commit hash shown on the release page: a tag can be moved, a hash cannot.
 
 The crate needs `MODULE.bazel` with `bazel_dep(name = "rattle")`, a `.bazelversion` of 9.3.1 and BUILD rules from `@rattle//bazel:rules.bzl`. Rattle itself is installed by [setup-rattle](https://github.com/CS21B043/setup-rattle). On GitHub's own runners the action first deletes preinstalled toolchains (.NET, Android, Haskell, CodeQL) to make room for Rattle; on a self-hosted runner it leaves the disk alone. The reference run took 6 minutes, 4.5 of them for mutants.
 

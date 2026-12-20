@@ -1,5 +1,5 @@
 name: rattle-explain
-description: Explains in plain words which promises of a Rattle crate a pull request weakens, and which wrong bodies its contracts still allow. Unofficial.
+description: Shows which promises of a Rattle crate a pull request weakens and which wrong bodies still pass. Unofficial.
 author: Socialpranker
 branding:
   icon: shield
