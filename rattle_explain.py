@@ -2,6 +2,7 @@
 """Turns the JSON of rattle-audit and rattle-mutate into a table that a person can read."""
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -12,6 +13,7 @@ from pathlib import Path
 TEXT = {
     "en": {
         "title": "rattle-explain",
+        "cut": "The report is cut here because a comment has a size limit. The full table is in the job summary: {url}",
         "intro": "A proof shows that the code meets its contract. This table shows where the contract may ask for less than it seems to. It points where to read, and the contract itself is still for a person to read.",
         "unofficial": "Unofficial. Not affiliated with Anthropic.",
         "promises": "Promises this change touches",
@@ -46,6 +48,7 @@ TEXT = {
     },
     "ru": {
         "title": "rattle-explain",
+        "cut": "Здесь отчет обрезан, потому что у комментария есть предел размера. Полная таблица в сводке задачи: {url}",
         "intro": "Доказательство показывает, что код выполняет свой контракт. Эта таблица показывает, где контракт может требовать меньше, чем кажется. Она подсказывает, что читать, а сам контракт все равно читает человек.",
         "unofficial": "Неофициальный инструмент, с Anthropic не связан.",
         "promises": "Обещания, которые задевает это изменение",
@@ -271,6 +274,22 @@ def touched_functions(listing, diff, crate):
     return sorted({f for (f, file), (low, high) in spans.items() if any(low <= n <= high for n in lines.get(file, ()))})
 
 
+# WHY: GitHub rejects a comment body over 65536 characters.
+COMMENT_LIMIT = 60000
+
+
+def comment_marker(crate):
+    return "<!-- rattle-explain:%s -->" % hashlib.sha256(crate.encode("utf-8")).hexdigest()[:12]
+
+
+def comment_body(text, crate, lang, url):
+    # WHY: a pull request comment notifies every @name in it, and names in the report come from the crate's author.
+    text = text.replace("@", "&#64;")
+    if len(text) > COMMENT_LIMIT:
+        text = text[:COMMENT_LIMIT].rsplit("\n", 1)[0] + "\n\n" + TEXT[lang]["cut"].format(url=url) + "\n"
+    return comment_marker(crate) + "\n" + text
+
+
 def load(path):
     if not path:
         return None
@@ -292,7 +311,18 @@ def main(argv=None):
     w.add_argument("--list", required=True, help="the output of rattle-mutate --list")
     w.add_argument("--diff", required=True, help="the output of git diff -U0")
     w.add_argument("--crate", default=".")
+    c = sub.add_parser("comment", help="turn the report into the body of a pull request comment")
+    c.add_argument("--report", required=True, help="the file that report wrote")
+    c.add_argument("--crate", default=".")
+    c.add_argument("--lang", choices=sorted(TEXT), default="en")
+    c.add_argument("--url", default="", help="where the full report is")
+    c.add_argument("--out", required=True)
     args = p.parse_args(argv)
+
+    if args.command == "comment":
+        Path(args.out).write_text(comment_body(Path(args.report).read_text(encoding="utf-8"), args.crate, args.lang, args.url), encoding="utf-8")
+        print(comment_marker(args.crate))
+        return 0
 
     if args.command == "touched":
         found = touched_functions(Path(args.list).read_text(encoding="utf-8"), Path(args.diff).read_text(encoding="utf-8", errors="replace"), args.crate)

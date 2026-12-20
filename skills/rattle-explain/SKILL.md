@@ -18,7 +18,7 @@ A Rattle proof shows that code meets its contract. It cannot show that the contr
 2. To review a change, run `rattle-audit CRATE --against <base commit> --json > audit.json`. To read a whole crate with no change to compare, run `rattle-audit CRATE --full` instead and show its text: `rattle_explain.py` reads only the comparison, and refuses the other JSON.
 3. If Bazel and the Rattle compiler are present (check with `rattle --version` and `uname -m` = `x86_64`), run `rattle-mutate CRATE --json > mutate.json`; limit it with `--function <path>` for a large crate, since each mutant can take minutes. Otherwise skip this step and say that mutation did not run and why.
    If either tool exits with status 2 or prints an error instead of JSON, show the error and stop: a table built from partial output would look complete when it is not.
-4. Run `python3 rattle_explain.py report --audit audit.json [--mutate mutate.json] --crate CRATE --lang <en|ru>` and show the table as it is.
+4. Run `python3 "${CLAUDE_SKILL_DIR}/rattle_explain.py" report --audit audit.json [--mutate mutate.json] --crate CRATE --lang <en|ru>` and show the table as it is.
 5. If the user asks what a contract means in words, retell it yourself, and mark every such sentence with "model retelling, not checked by any tool" (in Russian: «пересказ модели, инструментом не проверен»). The table rows are checked by the tools; your retelling is not, and the reader must be able to tell them apart.
 
 ## Reading the table
@@ -29,12 +29,13 @@ A Rattle proof shows that code meets its contract. It cannot show that the contr
 
 ## Setting up the pull-request check
 
-Give the user this workflow and point out that the action fails the check only when a promise got weaker or changed (with `strict: "true"`). For a repository other people depend on, tell them to replace `v1.0.0` with the full commit hash of that tag, because a tag can be moved and a hash cannot.
+Give the user this workflow and point out that the action fails the check only when a promise got weaker or changed (with `strict: "true"`). For a repository other people depend on, tell them to replace `v1.1.0` with the full commit hash of that tag, because a tag can be moved and a hash cannot.
 
 ```yaml
 on: pull_request
 permissions:
   contents: read
+  pull-requests: write   # lets the action post the table as a comment
 jobs:
   contracts:
     runs-on: ubuntu-24.04
@@ -43,7 +44,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: Socialpranker/rattle-explain@v1.0.0
+      - uses: Socialpranker/rattle-explain@v1.1.0
         with:
           path: path/to/crate
           lang: en

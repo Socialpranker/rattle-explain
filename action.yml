@@ -1,5 +1,9 @@
 name: rattle-explain
 description: Explains in plain words which promises of a Rattle crate a pull request weakens, and which wrong bodies its contracts still allow. Unofficial.
+author: Socialpranker
+branding:
+  icon: shield
+  color: purple
 inputs:
   path:
     description: The crate to check
@@ -21,6 +25,9 @@ inputs:
     default: "300"
   strict:
     description: Whether to fail when a promise changed in a way that a person should read
+    default: "true"
+  comment:
+    description: Whether to post the report as a comment on the pull request and update it on every push. It needs 'pull-requests' set to 'write'.
     default: "true"
 outputs:
   result:
@@ -118,6 +125,11 @@ runs:
         STRICT: ${{ inputs.strict }}
         OUT: ${{ runner.temp }}/rattle-explain
         HERE: ${{ github.action_path }}
+        COMMENT: ${{ inputs.comment }}
+        PR: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        GH_TOKEN: ${{ github.token }}
       run: |
         set +e -uo pipefail
         args=(report --audit "$OUT/audit.json" --crate "$CRATE" --lang "$LANG_IN" --out "$OUT/report.md")
@@ -126,6 +138,14 @@ runs:
         python3 "$HERE/rattle_explain.py" "${args[@]}"
         status=$?
         [ ! -f "$OUT/report.md" ] || head -c 900000 "$OUT/report.md" >> "$GITHUB_STEP_SUMMARY"
+        if [ "$COMMENT" = true ] && [ -n "$PR" ] && [ -f "$OUT/report.md" ]; then
+          # WHY: only a comment of github-actions[bot] is updated; with a write token, a comment of anyone who copied the marker could be overwritten too.
+          marker=$(python3 "$HERE/rattle_explain.py" comment --report "$OUT/report.md" --crate "$CRATE" --lang "$LANG_IN" --url "$RUN_URL" --out "$OUT/comment.md") \
+            && ids=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id") \
+            && if [ -n "$ids" ]; then gh api -X PATCH "repos/$REPO/issues/comments/${ids%%$'\n'*}" -F "body=@$OUT/comment.md" > /dev/null
+               else gh api -X POST "repos/$REPO/issues/$PR/comments" -F "body=@$OUT/comment.md" > /dev/null; fi \
+            || echo "::warning::rattle-explain: could not comment on the pull request. Give the job 'pull-requests: write'. On a pull request from a fork the token is read-only, and the report stays in the job summary."
+        fi
         case $status in 0) result=passed ;; 1) result=review ;; *) result=error ;; esac
         echo "result=$result" >> "$GITHUB_OUTPUT"
         [ "$status" != 1 ] || echo "::error::rattle-explain: a promise got weaker or changed, so a person should read the report."

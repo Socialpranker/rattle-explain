@@ -1,0 +1,10 @@
+{
+  "name": "rattle-explain",
+  "description": "Explains what a Rattle contract promises and which wrong code it still allows. Unofficial.",
+  "author": {
+    "name": "Socialpranker"
+  },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/Socialpranker/rattle-explain",
+  "version": "1.1.0"
+}

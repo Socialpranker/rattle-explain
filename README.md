@@ -32,7 +32,7 @@ flowchart LR
   PR --> M[rattle-mutate on the touched functions]
   A --> E[rattle_explain.py]
   M --> E
-  E --> S[table in the job summary]
+  E --> S[comment on the pull request]
 ```
 
 Both tools on the left come from [rattle-audit](https://github.com/dhruvildarji/rattle-audit) by dhruvildarji. `rattle-audit` compares the contracts of the base commit and the pull request, and counts moving code, renaming a clause, reordering and editing comments as no change. `rattle-mutate` breaks each touched function in small ways (the body returns zeros, `<` becomes `<=`, a statement is dropped) and rebuilds; a broken version that still proves is a gap in the contract. rattle-explain sorts what they find and explains each finding with a fixed sentence in English or Russian. No language model runs in CI, so the same input always gives the same table.
@@ -45,6 +45,7 @@ Rattle builds only on x86-64 Linux, so use an `ubuntu` runner.
 on: pull_request
 permissions:
   contents: read
+  pull-requests: write
 jobs:
   explain:
     runs-on: ubuntu-24.04
@@ -53,13 +54,13 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: Socialpranker/rattle-explain@v1.0.0
+      - uses: Socialpranker/rattle-explain@v1.1.0
         with:
           path: crates/shop
           lang: en
 ```
 
-For a supply chain you control, replace `v1.0.0` with the full commit hash shown on the release page: a tag can be moved, a hash cannot.
+For a supply chain you control, replace `v1.1.0` with the full commit hash shown on the release page: a tag can be moved, a hash cannot.
 
 The crate needs `MODULE.bazel` with `bazel_dep(name = "rattle")`, a `.bazelversion` of 9.3.1 and BUILD rules from `@rattle//bazel:rules.bzl`. Rattle itself is installed by [setup-rattle](https://github.com/CS21B043/setup-rattle). On GitHub's own runners the action first deletes preinstalled toolchains (.NET, Android, Haskell, CodeQL) to make room for Rattle; on a self-hosted runner it leaves the disk alone. The reference run took 6 minutes, 4.5 of them for mutants.
 
@@ -72,10 +73,29 @@ The crate needs `MODULE.bazel` with `bazel_dep(name = "rattle")`, a `.bazelversi
 | `target` | empty | Bazel target for `rattle-mutate`, when the crate has more than one |
 | `timeout` | `300` | Seconds per mutant |
 | `strict` | `true` | Fail the job when rattle-audit marks a contract as weaker or changed |
+| `comment` | `true` | Post the table as a comment on the pull request and update that comment on every push |
 
-The output `result` is `passed`, `review` or `error`. The table goes to the job summary.
+The output `result` is `passed`, `review` or `error`. The table goes to the job summary and, on a pull request, to one comment that the action keeps up to date. The comment needs `pull-requests: write`. On a pull request from a fork GitHub gives the job a read-only token, so there the action warns and leaves the table in the job summary.
+
+### Badge
+
+If your repository runs the check, you can say so in its README:
+
+```markdown
+[![contracts: rattle-explain](https://img.shields.io/badge/contracts-rattle--explain-6f42c1)](https://github.com/Socialpranker/rattle-explain)
+```
+
+[![contracts: rattle-explain](https://img.shields.io/badge/contracts-rattle--explain-6f42c1)](https://github.com/Socialpranker/rattle-explain)
 
 ## Use it from Claude Code
+
+Install it as a plugin, in one line inside Claude Code (version 2.1.275 or later):
+
+```
+/plugin install rattle-explain --marketplace Socialpranker/rattle-explain
+```
+
+Or copy the skill by hand:
 
 ```bash
 git clone https://github.com/Socialpranker/rattle-explain

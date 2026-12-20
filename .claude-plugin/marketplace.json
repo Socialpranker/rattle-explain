@@ -1,0 +1,12 @@
+{
+  "name": "socialpranker",
+  "description": "rattle-explain: a skill that explains what Rattle contracts promise",
+  "owner": { "name": "Socialpranker" },
+  "plugins": [
+    {
+      "name": "rattle-explain",
+      "source": "./",
+      "description": "Explains what a Rattle contract promises and which wrong code it still allows. Unofficial."
+    }
+  ]
+}
