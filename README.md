@@ -10,6 +10,10 @@ Rattle is the dependently typed language Anthropic released on 17 December 2026.
 
 Unofficial. Not affiliated with Anthropic.
 
+[![The comment rattle-explain left on a pull request that removed a contract](docs/comment.png)](https://github.com/Socialpranker/rattle-explain-demo/pull/1)
+
+This is the comment on [a real pull request](https://github.com/Socialpranker/rattle-explain-demo/pull/1) in the [demo repository](https://github.com/Socialpranker/rattle-explain-demo). The change removed the contract of `push`, and the proof still passed. To try the check on your own crate, press **Use this template** there.
+
 ## What a reviewer sees
 
 The demo crate from rattle-audit has a `sort` whose contract only says the result is sorted. On GitHub's runner, rattle-explain replaced the body with code that fills the list with zeros, rebuilt the crate, and the proof still went through:
