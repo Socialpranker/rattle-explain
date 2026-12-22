@@ -1,0 +1,1413 @@
+{
+  "title": "Triage of the 82 implementation mutants that survive in Rattle's shipped examples",
+  "status": "Unofficial. Not produced or reviewed by the Rattle maintainers.",
+  "discussion": "https://github.com/anthropics/rattle/issues/355",
+  "repository": "https://github.com/anthropics/rattle",
+  "revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "producer": {
+    "name": "rattle-mutate",
+    "repository": "https://github.com/dhruvildarji/rattle-audit",
+    "revision": "1ea67c1834baa6639c92830d75514056e64783e3"
+  },
+  "run": "https://github.com/Socialpranker/rattle-explain/actions/runs/50619810035",
+  "method": "Labels were assigned with Claude by reading the source at this revision. No mutant was rebuilt for the triage. For exprc elf, zlib/bytes, both is_header functions and flg, the original and the mutant were also compared in a Python model.",
+  "notes": [
+    "An id is the artifact of the run and the mutant's zero-based index in its mutate.json. Lines are one-based.",
+    "same_result, unreachable_code and outside_stated_claim are not among the reasons proposed in the discussion. They were added because no proposed reason fitted.",
+    "equivalent and performance_only overlap. Buffer sizes in claim and decompress are marked equivalent, and those in cli are marked performance_only because its comments give speed as the reason.",
+    "A rejected mutant does not show that the contract rules it out, since only its proof may be missing."
+  ],
+  "summary": {
+    "mutants": {
+      "rejected": 1140,
+      "survived": 82,
+      "compile_error": 11
+    },
+    "classifications": {
+      "equivalent": 16,
+      "intended": 50,
+      "specification_gap": 16
+    },
+    "reasons": {
+      "equivalent/same_result": 13,
+      "intended/partial_correctness": 4,
+      "specification_gap/missing_postcondition": 16,
+      "intended/performance_only": 29,
+      "intended/one_sided_guarantee": 11,
+      "intended/outside_stated_claim": 6,
+      "equivalent/unreachable_code": 3
+    }
+  },
+  "crates": [
+    {
+      "crate": "chunks",
+      "path": "rattle/examples/chunks",
+      "mutants": {
+        "rejected": 27,
+        "survived": 0,
+        "compile_error": 0
+      },
+      "survivors": []
+    },
+    {
+      "crate": "rounding",
+      "path": "rattle/examples/rounding",
+      "mutants": {
+        "rejected": 2,
+        "survived": 0,
+        "compile_error": 0
+      },
+      "survivors": []
+    },
+    {
+      "crate": "exprc",
+      "path": "rattle/examples/exprc",
+      "mutants": {
+        "rejected": 206,
+        "survived": 6,
+        "compile_error": 8
+      },
+      "survivors": [
+        {
+          "id": "mutate-2/80",
+          "function": "exprc::elf::elf",
+          "path": "rattle/examples/exprc/src/elf.rt",
+          "line": 37,
+          "public": false,
+          "operator": "operator",
+          "change": "Replace `>` with `>=`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "same_result",
+            "comment": "Code of exactly STACK_TOP bytes is still refused by the second check."
+          }
+        },
+        {
+          "id": "mutate-2/83",
+          "function": "exprc::elf::elf",
+          "path": "rattle/examples/exprc/src/elf.rt",
+          "line": 42,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `8` with `9`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "partial_correctness",
+            "comment": "The contract only asks for some stack that Fits. A larger one is written to the file, and the size limit is reached earlier."
+          }
+        },
+        {
+          "id": "mutate-2/88",
+          "function": "exprc::elf::elf",
+          "path": "rattle/examples/exprc/src/elf.rt",
+          "line": 42,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `1` with `2`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "partial_correctness",
+            "comment": "The contract only asks for some stack that Fits. A larger one is written to the file, and the size limit is reached earlier."
+          }
+        },
+        {
+          "id": "mutate-2/94",
+          "function": "exprc::elf::elf",
+          "path": "rattle/examples/exprc/src/elf.rt",
+          "line": 43,
+          "public": false,
+          "operator": "operator",
+          "change": "Replace `>` with `>=`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "partial_correctness",
+            "comment": "Gives up with out of memory when the file ends exactly at its stack. The contract does not say when the function may give up."
+          }
+        },
+        {
+          "id": "mutate-2/209",
+          "function": "exprc::link::print_and_pop",
+          "path": "rattle/examples/exprc/src/link.rt",
+          "line": 124,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `1` with `2`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The doc comment says the program exits with 1 on a short write. Prints is stated under writes_succeed, so the status after a failed write is not covered."
+          }
+        },
+        {
+          "id": "mutate-2/210",
+          "function": "exprc::link::print_and_pop",
+          "path": "rattle/examples/exprc/src/link.rt",
+          "line": 124,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `1` with `0`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The doc comment says the program exits with 1 on a short write. Prints is stated under writes_succeed, so the status after a failed write is not covered. With this mutant a failed write looks like success."
+          }
+        }
+      ]
+    },
+    {
+      "crate": "claim",
+      "path": "rattle/examples/ray_tracer/claim",
+      "mutants": {
+        "rejected": 108,
+        "survived": 3,
+        "compile_error": 0
+      },
+      "survivors": [
+        {
+          "id": "mutate-3/104",
+          "function": "claim::read_all",
+          "path": "rattle/examples/ray_tracer/claim/src/main.rt",
+          "line": 47,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `0` with `1`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "same_result",
+            "comment": "The buffer's first contents are never read. The code uses just the bytes that were read."
+          }
+        },
+        {
+          "id": "mutate-3/105",
+          "function": "claim::read_all",
+          "path": "rattle/examples/ray_tracer/claim/src/main.rt",
+          "line": 47,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `4096` with `4097`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "same_result",
+            "comment": "Only the size of the read buffer changes. The code uses just the bytes that were read."
+          }
+        },
+        {
+          "id": "mutate-3/106",
+          "function": "claim::read_all",
+          "path": "rattle/examples/ray_tracer/claim/src/main.rt",
+          "line": 47,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `4096` with `4095`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "same_result",
+            "comment": "Only the size of the read buffer changes. The code uses just the bytes that were read."
+          }
+        }
+      ]
+    },
+    {
+      "crate": "lanes",
+      "path": "rattle/examples/ray_tracer/lanes",
+      "mutants": {
+        "rejected": 84,
+        "survived": 20,
+        "compile_error": 0
+      },
+      "survivors": [
+        {
+          "id": "mutate-4/64",
+          "function": "lanes::set::Set::len",
+          "path": "rattle/examples/ray_tracer/lanes/src/set.rt",
+          "line": 47,
+          "public": true,
+          "operator": "constant",
+          "change": "Always return 0",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The contract only says result <= 32. Inside the crate, len only decides which path Sorted::next takes."
+          }
+        },
+        {
+          "id": "mutate-4/65",
+          "function": "lanes::set::Set::len",
+          "path": "rattle/examples/ray_tracer/lanes/src/set.rt",
+          "line": 47,
+          "public": true,
+          "operator": "constant",
+          "change": "Always return 1",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The contract only says result <= 32. Inside the crate, len only decides which path Sorted::next takes."
+          }
+        },
+        {
+          "id": "mutate-4/70",
+          "function": "lanes::set::Set::last",
+          "path": "rattle/examples/ray_tracer/lanes/src/set.rt",
+          "line": 61,
+          "public": true,
+          "operator": "constant",
+          "change": "Always return 0",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The contract only says result < 32, so it does not say that the result is the last lane."
+          }
+        },
+        {
+          "id": "mutate-4/71",
+          "function": "lanes::set::Set::last",
+          "path": "rattle/examples/ray_tracer/lanes/src/set.rt",
+          "line": 61,
+          "public": true,
+          "operator": "constant",
+          "change": "Always return 1",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The contract only says result < 32, so it does not say that the result is the last lane."
+          }
+        },
+        {
+          "id": "mutate-4/73",
+          "function": "lanes::set::Set::last",
+          "path": "rattle/examples/ray_tracer/lanes/src/set.rt",
+          "line": 62,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `31usize` with `30usize`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The contract only says result < 32, so it does not say that the result is the last lane."
+          }
+        },
+        {
+          "id": "mutate-4/88",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `0` with `1`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/89",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `1` with `2`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/90",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `1` with `0`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/91",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `2` with `3`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/92",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `2` with `1`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/93",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `3` with `4`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/94",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `3` with `2`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/95",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `4` with `5`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/96",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `4` with `3`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/97",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `5` with `6`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/98",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `5` with `4`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/99",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `6` with `7`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/100",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `6` with `5`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/101",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `7` with `8`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        },
+        {
+          "id": "mutate-4/102",
+          "function": "lanes::sorted::Flags::lanes_by",
+          "path": "rattle/examples/ray_tracer/lanes/src/sorted.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `7` with `6`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The lane number inside a sort key changes only the order in which lanes are visited. The module comment says: \"That is only for speed, so a contract sees just a set.\""
+          }
+        }
+      ]
+    },
+    {
+      "crate": "ordinary",
+      "path": "rattle/examples/ray_tracer/ordinary",
+      "mutants": {
+        "rejected": 107,
+        "survived": 16,
+        "compile_error": 3
+      },
+      "survivors": [
+        {
+          "id": "mutate-5/7",
+          "function": "ordinary::camera::is_inside",
+          "path": "rattle/examples/ray_tracer/ordinary/src/camera.rt",
+          "line": 28,
+          "public": false,
+          "operator": "constant",
+          "change": "Always return true",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "one_sided_guarantee",
+            "comment": "The contract is result = false -> IsOutside. The mutant answers true more often, so a good scene can be rejected but a bad one is not accepted."
+          }
+        },
+        {
+          "id": "mutate-5/9",
+          "function": "ordinary::camera::is_inside",
+          "path": "rattle/examples/ray_tracer/ordinary/src/camera.rt",
+          "line": 31,
+          "public": false,
+          "operator": "operator",
+          "change": "Replace `&&` with `||`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "one_sided_guarantee",
+            "comment": "The contract is result = false -> IsOutside. The mutant answers true more often, so a good scene can be rejected but a bad one is not accepted."
+          }
+        },
+        {
+          "id": "mutate-5/16",
+          "function": "ordinary::camera::in_order",
+          "path": "rattle/examples/ray_tracer/ordinary/src/camera.rt",
+          "line": 46,
+          "public": false,
+          "operator": "constant",
+          "change": "Always return true",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "one_sided_guarantee",
+            "comment": "The contract is result = false -> not InOrder. The mutant answers true more often, which is_inside turns into a false alarm at worst."
+          }
+        },
+        {
+          "id": "mutate-5/19",
+          "function": "ordinary::camera::in_order",
+          "path": "rattle/examples/ray_tracer/ordinary/src/camera.rt",
+          "line": 47,
+          "public": false,
+          "operator": "operator",
+          "change": "Replace `&&` with `||`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "one_sided_guarantee",
+            "comment": "First && of the line. The contract is result = false -> not InOrder. The mutant answers true more often, which is_inside turns into a false alarm at worst."
+          }
+        },
+        {
+          "id": "mutate-5/21",
+          "function": "ordinary::camera::in_order",
+          "path": "rattle/examples/ray_tracer/ordinary/src/camera.rt",
+          "line": 47,
+          "public": false,
+          "operator": "operator",
+          "change": "Replace `&&` with `||`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "one_sided_guarantee",
+            "comment": "Second && of the line. The contract is result = false -> not InOrder. The mutant answers true more often, which is_inside turns into a false alarm at worst."
+          }
+        },
+        {
+          "id": "mutate-5/65",
+          "function": "ordinary::search::by_halves",
+          "path": "rattle/examples/ray_tracer/ordinary/src/search.rt",
+          "line": 18,
+          "public": false,
+          "operator": "operator",
+          "change": "Replace `<=` with `<`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "Moves the size at which the search stops halving and checks all pairs. A scene is accepted or rejected as before, but the pair that is reported can differ."
+          }
+        },
+        {
+          "id": "mutate-5/66",
+          "function": "ordinary::search::by_halves",
+          "path": "rattle/examples/ray_tracer/ordinary/src/search.rt",
+          "line": 18,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `12` with `13`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "Moves the size at which the search stops halving and checks all pairs. A scene is accepted or rejected as before, but the pair that is reported can differ."
+          }
+        },
+        {
+          "id": "mutate-5/67",
+          "function": "ordinary::search::by_halves",
+          "path": "rattle/examples/ray_tracer/ordinary/src/search.rt",
+          "line": 18,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `12` with `11`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "Moves the size at which the search stops halving and checks all pairs. A scene is accepted or rejected as before, but the pair that is reported can differ."
+          }
+        },
+        {
+          "id": "mutate-5/81",
+          "function": "ordinary::search::side",
+          "path": "rattle/examples/ray_tracer/ordinary/src/search.rt",
+          "line": 54,
+          "public": false,
+          "operator": "operator",
+          "change": "Replace `<` with `<=`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "A side also keeps things that only touch the cut. That costs time, and IsSide allows it."
+          }
+        },
+        {
+          "id": "mutate-5/82",
+          "function": "ordinary::search::side",
+          "path": "rattle/examples/ray_tracer/ordinary/src/search.rt",
+          "line": 56,
+          "public": false,
+          "operator": "operator",
+          "change": "Replace `<` with `<=`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "A side also keeps things that only touch the cut. That costs time, and IsSide allows it."
+          }
+        },
+        {
+          "id": "mutate-5/97",
+          "function": "ordinary::ties::are_flush",
+          "path": "rattle/examples/ray_tracer/ordinary/src/ties.rt",
+          "line": 54,
+          "public": false,
+          "operator": "constant",
+          "change": "Always return true",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "one_sided_guarantee",
+            "comment": "The contract is AreFlush -> result = true, so it allows true for shapes that are not flush. That can only add false alarms."
+          }
+        },
+        {
+          "id": "mutate-5/111",
+          "function": "ordinary::ties::are_flush",
+          "path": "rattle/examples/ray_tracer/ordinary/src/ties.rt",
+          "line": 60,
+          "public": false,
+          "operator": "boolean",
+          "change": "Replace `false` with `true`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "one_sided_guarantee",
+            "comment": "A ball and a block count as flush. The contract is AreFlush -> result = true, so this can only add false alarms."
+          }
+        },
+        {
+          "id": "mutate-5/113",
+          "function": "ordinary::ties::same",
+          "path": "rattle/examples/ray_tracer/ordinary/src/ties.rt",
+          "line": 66,
+          "public": false,
+          "operator": "constant",
+          "change": "Always return false",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "one_sided_guarantee",
+            "comment": "The contract is result = true -> Same, so it allows false for equal colors. That can only add false alarms."
+          }
+        },
+        {
+          "id": "mutate-5/119",
+          "function": "ordinary::ties::fight",
+          "path": "rattle/examples/ray_tracer/ordinary/src/ties.rt",
+          "line": 72,
+          "public": false,
+          "operator": "constant",
+          "change": "Always return true",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "one_sided_guarantee",
+            "comment": "The contract is result = false -> not Fight. The mutant reports more fights, so a good scene can be rejected but a bad one is not accepted."
+          }
+        },
+        {
+          "id": "mutate-5/121",
+          "function": "ordinary::ties::fight",
+          "path": "rattle/examples/ray_tracer/ordinary/src/ties.rt",
+          "line": 74,
+          "public": false,
+          "operator": "operator",
+          "change": "Replace `&&` with `||`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "one_sided_guarantee",
+            "comment": "The contract is result = false -> not Fight. The mutant reports more fights, so a good scene can be rejected but a bad one is not accepted."
+          }
+        },
+        {
+          "id": "mutate-5/122",
+          "function": "ordinary::ties::fight",
+          "path": "rattle/examples/ray_tracer/ordinary/src/ties.rt",
+          "line": 75,
+          "public": false,
+          "operator": "operator",
+          "change": "Replace `&&` with `||`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "one_sided_guarantee",
+            "comment": "The contract is result = false -> not Fight. The mutant reports more fights, so a good scene can be rejected but a bad one is not accepted."
+          }
+        }
+      ]
+    },
+    {
+      "crate": "bytes",
+      "path": "rattle/examples/zlib/bytes",
+      "mutants": {
+        "rejected": 107,
+        "survived": 5,
+        "compile_error": 0
+      },
+      "survivors": [
+        {
+          "id": "mutate-6/55",
+          "function": "bytes::match16",
+          "path": "rattle/examples/zlib/bytes/src/lib.rt",
+          "line": 116,
+          "public": true,
+          "operator": "operator",
+          "change": "Replace `+` with `-`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "Reports a shorter match when the first 8 bytes match, which costs compression ratio. The contract says the counted bytes match, not that the count is the longest."
+          }
+        },
+        {
+          "id": "mutate-6/58",
+          "function": "bytes::match16",
+          "path": "rattle/examples/zlib/bytes/src/lib.rt",
+          "line": 116,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `8` with `9`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "Reports a shorter match when the first 8 bytes match, which costs compression ratio. The contract says the counted bytes match, not that the count is the longest."
+          }
+        },
+        {
+          "id": "mutate-6/82",
+          "function": "bytes::match_about",
+          "path": "rattle/examples/zlib/bytes/src/lib.rt",
+          "line": 150,
+          "public": true,
+          "operator": "operator",
+          "change": "Replace `>=` with `>`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "Compares one more block of 32 bytes when the match is exactly `most` long. The doc comment allows stopping a little after `most`."
+          }
+        },
+        {
+          "id": "mutate-6/94",
+          "function": "bytes::extend_match",
+          "path": "rattle/examples/zlib/bytes/src/lib.rt",
+          "line": 167,
+          "public": true,
+          "operator": "operator",
+          "change": "Replace `>=` with `>`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The last whole word is compared byte by byte. The result is the same."
+          }
+        },
+        {
+          "id": "mutate-6/95",
+          "function": "bytes::extend_match",
+          "path": "rattle/examples/zlib/bytes/src/lib.rt",
+          "line": 167,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `8` with `9`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "The last whole word is compared byte by byte. The result is the same."
+          }
+        }
+      ]
+    },
+    {
+      "crate": "cli",
+      "path": "rattle/examples/zlib/cli",
+      "mutants": {
+        "rejected": 18,
+        "survived": 5,
+        "compile_error": 0
+      },
+      "survivors": [
+        {
+          "id": "mutate-7/1",
+          "function": "cli::read_input",
+          "path": "rattle/examples/zlib/cli/src/lib.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `2` with `3`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "Changes when the input buffer grows and by how much is allocated first. Every read still has ROOM bytes and the input is the same."
+          }
+        },
+        {
+          "id": "mutate-7/2",
+          "function": "cli::read_input",
+          "path": "rattle/examples/zlib/cli/src/lib.rt",
+          "line": 33,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `2` with `1`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "Changes when the input buffer grows and by how much is allocated first. Every read still has ROOM bytes and the input is the same."
+          }
+        },
+        {
+          "id": "mutate-7/3",
+          "function": "cli::read_input",
+          "path": "rattle/examples/zlib/cli/src/lib.rt",
+          "line": 33,
+          "public": true,
+          "operator": "operator",
+          "change": "Replace `*` with `+`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "Changes when the input buffer grows and by how much is allocated first. Every read still has ROOM bytes and the input is the same."
+          }
+        },
+        {
+          "id": "mutate-7/10",
+          "function": "cli::read_input",
+          "path": "rattle/examples/zlib/cli/src/lib.rt",
+          "line": 36,
+          "public": true,
+          "operator": "operator",
+          "change": "Replace `<` with `<=`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "performance_only",
+            "comment": "Changes when the input buffer grows and by how much is allocated first. Every read still has ROOM bytes and the input is the same."
+          }
+        },
+        {
+          "id": "mutate-7/11",
+          "function": "cli::read_input",
+          "path": "rattle/examples/zlib/cli/src/lib.rt",
+          "line": 37,
+          "public": true,
+          "operator": "delete_statement",
+          "change": "Delete `buffer.extend_zeroed(filled.max(LEAST_GROWTH));`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "partial_correctness",
+            "comment": "Loops forever once more than 256 KiB has been read. The crate is never_panics but not total, so termination is not claimed."
+          }
+        }
+      ]
+    },
+    {
+      "crate": "compress",
+      "path": "rattle/examples/zlib/compress",
+      "mutants": {
+        "rejected": 6,
+        "survived": 0,
+        "compile_error": 0
+      },
+      "survivors": []
+    },
+    {
+      "crate": "decompress",
+      "path": "rattle/examples/zlib/decompress",
+      "mutants": {
+        "rejected": 9,
+        "survived": 6,
+        "compile_error": 0
+      },
+      "survivors": [
+        {
+          "id": "mutate-9/5",
+          "function": "decompress::decode",
+          "path": "rattle/examples/zlib/decompress/src/main.rt",
+          "line": 46,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `4` with `5`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "same_result",
+            "comment": "Changes how much room the first try has, or how fast the room grows. The loop still ends and the contract fixes the result."
+          }
+        },
+        {
+          "id": "mutate-9/6",
+          "function": "decompress::decode",
+          "path": "rattle/examples/zlib/decompress/src/main.rt",
+          "line": 46,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `4` with `3`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "same_result",
+            "comment": "Changes how much room the first try has, or how fast the room grows. The loop still ends and the contract fixes the result."
+          }
+        },
+        {
+          "id": "mutate-9/7",
+          "function": "decompress::decode",
+          "path": "rattle/examples/zlib/decompress/src/main.rt",
+          "line": 46,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `1` with `2`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "same_result",
+            "comment": "Changes how much room the first try has, or how fast the room grows. The loop still ends and the contract fixes the result."
+          }
+        },
+        {
+          "id": "mutate-9/9",
+          "function": "decompress::decode",
+          "path": "rattle/examples/zlib/decompress/src/main.rt",
+          "line": 46,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `16` with `17`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "same_result",
+            "comment": "Changes how much room the first try has, or how fast the room grows. The loop still ends and the contract fixes the result."
+          }
+        },
+        {
+          "id": "mutate-9/10",
+          "function": "decompress::decode",
+          "path": "rattle/examples/zlib/decompress/src/main.rt",
+          "line": 46,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `16` with `15`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "same_result",
+            "comment": "Changes how much room the first try has, or how fast the room grows. The loop still ends and the contract fixes the result."
+          }
+        },
+        {
+          "id": "mutate-9/13",
+          "function": "decompress::decode",
+          "path": "rattle/examples/zlib/decompress/src/main.rt",
+          "line": 54,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `2` with `3`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "same_result",
+            "comment": "Changes how much room the first try has, or how fast the room grows. The loop still ends and the contract fixes the result."
+          }
+        }
+      ]
+    },
+    {
+      "crate": "format",
+      "path": "rattle/examples/zlib/format",
+      "mutants": {
+        "rejected": 383,
+        "survived": 1,
+        "compile_error": 0
+      },
+      "survivors": [
+        {
+          "id": "mutate-10/345",
+          "function": "format::zlib::is_header",
+          "path": "rattle/examples/zlib/format/src/zlib.rt",
+          "line": 30,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `16` with `17`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "same_result",
+            "comment": "The clause cmf % 16 == 8 leaves the same values accepted. All 65,536 inputs were compared."
+          }
+        }
+      ]
+    },
+    {
+      "crate": "round_trip",
+      "path": "rattle/examples/zlib/round_trip",
+      "mutants": {
+        "rejected": 15,
+        "survived": 9,
+        "compile_error": 0
+      },
+      "survivors": [
+        {
+          "id": "mutate-11/1",
+          "function": "round_trip::round_trip",
+          "path": "rattle/examples/zlib/round_trip/src/main.rt",
+          "line": 13,
+          "public": false,
+          "operator": "replace_body",
+          "change": "Always return `Some(data.to_vec())`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "outside_stated_claim",
+            "comment": "The levels are no longer really tested. The header says the verdict claims only that the program ends, with status 0."
+          }
+        },
+        {
+          "id": "mutate-11/4",
+          "function": "round_trip::comes_back",
+          "path": "rattle/examples/zlib/round_trip/src/main.rt",
+          "line": 24,
+          "public": false,
+          "operator": "constant",
+          "change": "Always return true",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "outside_stated_claim",
+            "comment": "The levels are no longer really tested. The header says the verdict claims only that the program ends, with status 0."
+          }
+        },
+        {
+          "id": "mutate-11/7",
+          "function": "round_trip::comes_back",
+          "path": "rattle/examples/zlib/round_trip/src/main.rt",
+          "line": 27,
+          "public": false,
+          "operator": "boolean",
+          "change": "Replace `false` with `true`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "unreachable_code",
+            "comment": "This arm never runs, because round_trip is proved to return Some."
+          }
+        },
+        {
+          "id": "mutate-11/11",
+          "function": "round_trip::main",
+          "path": "rattle/examples/zlib/round_trip/src/main.rt",
+          "line": 37,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `0` with `1`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "outside_stated_claim",
+            "comment": "Some levels are no longer tried. The header says the verdict claims only that the program ends, with status 0."
+          }
+        },
+        {
+          "id": "mutate-11/12",
+          "function": "round_trip::main",
+          "path": "rattle/examples/zlib/round_trip/src/main.rt",
+          "line": 38,
+          "public": true,
+          "operator": "operator",
+          "change": "Replace `<=` with `<`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "outside_stated_claim",
+            "comment": "Some levels are no longer tried. The header says the verdict claims only that the program ends, with status 0."
+          }
+        },
+        {
+          "id": "mutate-11/14",
+          "function": "round_trip::main",
+          "path": "rattle/examples/zlib/round_trip/src/main.rt",
+          "line": 38,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `10` with `9`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "outside_stated_claim",
+            "comment": "Some levels are no longer tried. The header says the verdict claims only that the program ends, with status 0."
+          }
+        },
+        {
+          "id": "mutate-11/18",
+          "function": "round_trip::main",
+          "path": "rattle/examples/zlib/round_trip/src/main.rt",
+          "line": 40,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `1` with `2`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "unreachable_code",
+            "comment": "This code never runs, because comes_back is proved to return true."
+          }
+        },
+        {
+          "id": "mutate-11/19",
+          "function": "round_trip::main",
+          "path": "rattle/examples/zlib/round_trip/src/main.rt",
+          "line": 40,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `1` with `0`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "unreachable_code",
+            "comment": "This code never runs, because comes_back is proved to return true."
+          }
+        },
+        {
+          "id": "mutate-11/21",
+          "function": "round_trip::main",
+          "path": "rattle/examples/zlib/round_trip/src/main.rt",
+          "line": 42,
+          "public": true,
+          "operator": "integer",
+          "change": "Replace `1` with `2`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "intended",
+            "reason": "outside_stated_claim",
+            "comment": "Some levels are no longer tried. The header says the verdict claims only that the program ends, with status 0."
+          }
+        }
+      ]
+    },
+    {
+      "crate": "zip",
+      "path": "rattle/examples/zlib/zip",
+      "mutants": {
+        "rejected": 68,
+        "survived": 11,
+        "compile_error": 0
+      },
+      "survivors": [
+        {
+          "id": "mutate-12/34",
+          "function": "zip::flg",
+          "path": "rattle/examples/zlib/zip/src/lib.rt",
+          "line": 71,
+          "public": false,
+          "operator": "constant",
+          "change": "Always return 1",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The doc comment says \"FLEVEL, as zlib sets it\", but the contract only asks for a valid header. FLEVEL is informational, so the stream still decompresses."
+          }
+        },
+        {
+          "id": "mutate-12/36",
+          "function": "zip::flg",
+          "path": "rattle/examples/zlib/zip/src/lib.rt",
+          "line": 73,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `0` with `1`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The doc comment says \"FLEVEL, as zlib sets it\", but the contract only asks for a valid header. FLEVEL is informational, so the stream still decompresses."
+          }
+        },
+        {
+          "id": "mutate-12/37",
+          "function": "zip::flg",
+          "path": "rattle/examples/zlib/zip/src/lib.rt",
+          "line": 73,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `1` with `2`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The doc comment says \"FLEVEL, as zlib sets it\", but the contract only asks for a valid header. FLEVEL is informational, so the stream still decompresses."
+          }
+        },
+        {
+          "id": "mutate-12/38",
+          "function": "zip::flg",
+          "path": "rattle/examples/zlib/zip/src/lib.rt",
+          "line": 73,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `1` with `0`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The doc comment says \"FLEVEL, as zlib sets it\", but the contract only asks for a valid header. FLEVEL is informational, so the stream still decompresses."
+          }
+        },
+        {
+          "id": "mutate-12/39",
+          "function": "zip::flg",
+          "path": "rattle/examples/zlib/zip/src/lib.rt",
+          "line": 74,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `2` with `3`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The doc comment says \"FLEVEL, as zlib sets it\", but the contract only asks for a valid header. FLEVEL is informational, so the stream still decompresses."
+          }
+        },
+        {
+          "id": "mutate-12/40",
+          "function": "zip::flg",
+          "path": "rattle/examples/zlib/zip/src/lib.rt",
+          "line": 74,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `2` with `1`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "same_result",
+            "comment": "Level 1 is already taken by the first arm, so every level gives the same byte."
+          }
+        },
+        {
+          "id": "mutate-12/41",
+          "function": "zip::flg",
+          "path": "rattle/examples/zlib/zip/src/lib.rt",
+          "line": 74,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `5` with `6`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The doc comment says \"FLEVEL, as zlib sets it\", but the contract only asks for a valid header. FLEVEL is informational, so the stream still decompresses."
+          }
+        },
+        {
+          "id": "mutate-12/42",
+          "function": "zip::flg",
+          "path": "rattle/examples/zlib/zip/src/lib.rt",
+          "line": 74,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `5` with `4`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The doc comment says \"FLEVEL, as zlib sets it\", but the contract only asks for a valid header. FLEVEL is informational, so the stream still decompresses."
+          }
+        },
+        {
+          "id": "mutate-12/43",
+          "function": "zip::flg",
+          "path": "rattle/examples/zlib/zip/src/lib.rt",
+          "line": 75,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `6` with `7`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The doc comment says \"FLEVEL, as zlib sets it\", but the contract only asks for a valid header. FLEVEL is informational, so the stream still decompresses."
+          }
+        },
+        {
+          "id": "mutate-12/44",
+          "function": "zip::flg",
+          "path": "rattle/examples/zlib/zip/src/lib.rt",
+          "line": 75,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `6` with `5`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "specification_gap",
+            "reason": "missing_postcondition",
+            "comment": "The doc comment says \"FLEVEL, as zlib sets it\", but the contract only asks for a valid header. FLEVEL is informational, so the stream still decompresses."
+          }
+        },
+        {
+          "id": "mutate-12/55",
+          "function": "zip::is_header",
+          "path": "rattle/examples/zlib/zip/src/lib.rt",
+          "line": 83,
+          "public": false,
+          "operator": "integer",
+          "change": "Replace `16` with `17`",
+          "outcome": "survived",
+          "triage": {
+            "classification": "equivalent",
+            "reason": "same_result",
+            "comment": "The clause cmf % 16 == 8 leaves the same values accepted. All 65,536 inputs were compared."
+          }
+        }
+      ]
+    }
+  ]
+}
